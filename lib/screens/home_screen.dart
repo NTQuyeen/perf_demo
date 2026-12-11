@@ -117,7 +117,7 @@ class HomeScreen extends StatelessWidget {
           _labButton(
             context,
             title: '1A. Data Loading - Baseline (Chưa tối ưu)',
-            subtitle: 'Bắn 150/5.000 requests riêng biệt cùng lúc, parse trên UI isolate, không cache',
+            subtitle: 'Gửi 150/5.000 requests riêng biệt cùng lúc, parse trên UI isolate, không cache',
             targetScreen: const DataLoadingLabScreen(
               title: '1A. Data Lab - Baseline',
               initialConfig: DataConfig.baseline,
@@ -154,7 +154,7 @@ class HomeScreen extends StatelessWidget {
           _labButton(
             context,
             title: '2A. Image Lab - Baseline (Chưa tối ưu)',
-            subtitle: 'Ảnh gốc 1200x900, không resize decode, không disk cache, eager render',
+            subtitle: 'Ảnh gốc 800x600 (cùng CDN), không resize decode, không disk cache, eager render',
             targetScreen: const ImageRenderingLabScreen(
               title: '2A. Image Lab - Baseline',
               initialConfig: ImageConfig.baseline,

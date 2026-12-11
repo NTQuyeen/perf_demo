@@ -21,7 +21,10 @@ class _ComparisonScreenState extends State<ComparisonScreen> {
     num? optimized, {
     bool lowerIsBetter = true,
   }) {
-    if (baseline == null || optimized == null || baseline == 0) return '-';
+    if (baseline == null || optimized == null) return '-';
+    if (baseline == 0) {
+      return optimized == 0 ? '0.0%' : '-';
+    }
     final diff = ((optimized - baseline) / baseline) * 100.0;
     final sign = diff > 0 ? '+' : '';
     final formatted = '$sign${diff.toStringAsFixed(1)}%';
@@ -202,7 +205,9 @@ class _ComparisonScreenState extends State<ComparisonScreen> {
         borderRadius: BorderRadius.circular(8),
         side: BorderSide(color: Theme.of(context).dividerColor),
       ),
-      child: DataTable(
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: DataTable(
             columnSpacing: 14,
             horizontalMargin: 12,
             columns: const [
@@ -234,6 +239,20 @@ class _ComparisonScreenState extends State<ComparisonScreen> {
               ),
             ],
             rows: [
+              DataRow(
+                cells: [
+                  const DataCell(Text('Số lượt đo (Trials)')),
+                  DataCell(Text(base != null ? '${base.trialIndex}' : 'N/A')),
+                  DataCell(Text(opt != null ? '${opt.trialIndex}' : 'N/A')),
+                  DataCell(
+                    Text(
+                      (base != null && base.trialIndex >= 5 && opt != null && opt.trialIndex >= 5)
+                          ? 'Chuẩn Median'
+                          : 'Chạy 5 lần để chuẩn hóa',
+                    ),
+                  ),
+                ],
+              ),
               if (_selectedDataScenario == 'scenarioA') ...[
                 DataRow(
                   cells: [
@@ -374,7 +393,8 @@ class _ComparisonScreenState extends State<ComparisonScreen> {
               ),
             ],
           ),
-        );
+        ),
+      );
   }
 
   Widget _buildImageTable() {
@@ -393,7 +413,9 @@ class _ComparisonScreenState extends State<ComparisonScreen> {
         borderRadius: BorderRadius.circular(8),
         side: BorderSide(color: Theme.of(context).dividerColor),
       ),
-      child: DataTable(
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: DataTable(
             columnSpacing: 14,
             horizontalMargin: 12,
             columns: const [
@@ -425,6 +447,20 @@ class _ComparisonScreenState extends State<ComparisonScreen> {
               ),
             ],
             rows: [
+              DataRow(
+                cells: [
+                  const DataCell(Text('Số lượt đo (Trials)')),
+                  DataCell(Text(base != null ? '${base.trialIndex}' : 'N/A')),
+                  DataCell(Text(opt != null ? '${opt.trialIndex}' : 'N/A')),
+                  DataCell(
+                    Text(
+                      (base != null && base.trialIndex >= 5 && opt != null && opt.trialIndex >= 5)
+                          ? 'Chuẩn Median'
+                          : 'Chạy 5 lần để chuẩn hóa',
+                    ),
+                  ),
+                ],
+              ),
               DataRow(
                 cells: [
                   const DataCell(Text('First Image Time')),
@@ -615,6 +651,7 @@ class _ComparisonScreenState extends State<ComparisonScreen> {
               ),
             ],
           ),
-        );
+        ),
+      );
   }
 }

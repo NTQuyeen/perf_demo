@@ -10,6 +10,11 @@ class TrackedImage extends StatefulWidget {
   final ImageProvider provider;
   final double size;
   final int? estimatedNetworkBytes;
+
+  /// Chỉ bật fallback ước lượng dung lượng mạng khi không có Disk Cache WARM hit.
+  /// Nếu ảnh được đọc từ Disk Cache (`CachedNetworkImageProvider`), quá trình đọc là
+  /// bất đồng bộ và không phát `onChunk` -> lưu lượng mạng thực tế là 0 bytes.
+  final bool allowEstimatedFallback;
   final VoidCallback onRequested;
   final void Function(int decodedBytes) onLoaded;
   final void Function(int bytes) onNetworkBytes;
@@ -20,6 +25,7 @@ class TrackedImage extends StatefulWidget {
     required this.provider,
     required this.size,
     this.estimatedNetworkBytes,
+    this.allowEstimatedFallback = true,
     required this.onRequested,
     required this.onLoaded,
     required this.onNetworkBytes,
@@ -76,8 +82,9 @@ class _TrackedImageState extends State<TrackedImage> {
     if (_isReported) return;
     _isReported = true;
 
-    // Nếu tải từ mạng nhưng socket/proxy buffer toàn bộ không phát onChunk:
-    if (!synchronousCall &&
+    // Chỉ fallback ước lượng dung lượng khi chắc chắn tải từ mạng (không phải Disk Cache hit):
+    if (widget.allowEstimatedFallback &&
+        !synchronousCall &&
         _lastCumulativeBytes == 0 &&
         widget.estimatedNetworkBytes != null &&
         widget.estimatedNetworkBytes! > 0) {

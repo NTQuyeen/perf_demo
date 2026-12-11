@@ -36,9 +36,9 @@ class DataBenchmarkMetric {
       );
     }
 
-    num medianOf(List<num?> values) {
+    num? medianOfNullable(List<num?> values) {
       final nonNull = values.whereType<num>().toList()..sort();
-      if (nonNull.isEmpty) return 0;
+      if (nonNull.isEmpty) return null;
       final mid = nonNull.length ~/ 2;
       if (nonNull.length % 2 == 1) {
         return nonNull[mid];
@@ -47,30 +47,30 @@ class DataBenchmarkMetric {
     }
 
     final firstContentMedian =
-        medianOf(list.map((m) => m.firstContentTimeMs).toList()).round();
+        medianOfNullable(list.map((m) => m.firstContentTimeMs).toList())?.round();
     final fullDatasetMedian =
-        medianOf(list.map((m) => m.fullDatasetTimeMs).toList()).round();
+        medianOfNullable(list.map((m) => m.fullDatasetTimeMs).toList())?.round();
     final initialBytesMedian =
-        medianOf(list.map((m) => m.initialNetworkBytes).toList()).round();
+        (medianOfNullable(list.map((m) => m.initialNetworkBytes).toList()) ?? 0).round();
     final totalBytesMedian =
-        medianOf(list.map((m) => m.totalNetworkBytes).toList()).round();
+        (medianOfNullable(list.map((m) => m.totalNetworkBytes).toList()) ?? 0).round();
     final requestsMedian =
-        medianOf(list.map((m) => m.totalRequests).toList()).round();
+        (medianOfNullable(list.map((m) => m.totalRequests).toList()) ?? 0).round();
     final parseMedian =
-        medianOf(list.map((m) => m.jsonParseTimeMs).toList()).round();
+        medianOfNullable(list.map((m) => m.jsonParseTimeMs).toList())?.round();
     final worstFrameMedian =
-        medianOf(list.map((m) => m.worstFrameMs).toList()).toDouble();
+        (medianOfNullable(list.map((m) => m.worstFrameMs).toList()) ?? 0.0).toDouble();
     final jankMedian =
-        medianOf(list.map((m) => m.jankPercent).toList()).toDouble();
+        (medianOfNullable(list.map((m) => m.jankPercent).toList()) ?? 0.0).toDouble();
 
     return DataBenchmarkMetric(
       trialIndex: list.length, // Đánh dấu là kết quả gộp Median của N trials
-      firstContentTimeMs: firstContentMedian > 0 ? firstContentMedian : null,
-      fullDatasetTimeMs: fullDatasetMedian > 0 ? fullDatasetMedian : null,
+      firstContentTimeMs: firstContentMedian,
+      fullDatasetTimeMs: fullDatasetMedian,
       initialNetworkBytes: initialBytesMedian,
       totalNetworkBytes: totalBytesMedian,
       totalRequests: requestsMedian,
-      jsonParseTimeMs: parseMedian > 0 ? parseMedian : null,
+      jsonParseTimeMs: parseMedian,
       cacheStatus: 'Median (${list.length} trials)',
       worstFrameMs: worstFrameMedian,
       jankPercent: jankMedian,
@@ -120,9 +120,9 @@ class ImageBenchmarkMetric {
       );
     }
 
-    double medianOf(List<num?> values) {
+    double? medianOfNullable(List<num?> values) {
       final nonNull = values.whereType<num>().toList()..sort();
-      if (nonNull.isEmpty) return 0.0;
+      if (nonNull.isEmpty) return null;
       final mid = nonNull.length ~/ 2;
       if (nonNull.length % 2 == 1) {
         return nonNull[mid].toDouble();
@@ -131,24 +131,30 @@ class ImageBenchmarkMetric {
     }
 
     final firstImageMedian =
-        medianOf(list.map((m) => m.firstImageTimeMs).toList()).round();
+        medianOfNullable(list.map((m) => m.firstImageTimeMs).toList())?.round();
     final fullWorkloadMedian =
-        medianOf(list.map((m) => m.fullWorkloadTimeMs).toList()).round();
+        medianOfNullable(list.map((m) => m.fullWorkloadTimeMs).toList())?.round();
     final netBytesMedian =
-        medianOf(list.map((m) => m.networkBytes).toList()).round();
+        (medianOfNullable(list.map((m) => m.networkBytes).toList()) ?? 0).round();
     final decBytesMedian =
-        medianOf(list.map((m) => m.decodedBytes).toList()).round();
-    final buildMedian = medianOf(list.map((m) => m.avgBuildMs).toList());
-    final rasterMedian = medianOf(list.map((m) => m.avgRasterMs).toList());
-    final jankMedian = medianOf(list.map((m) => m.jankPercent).toList());
-    final worstFrameMedian = medianOf(list.map((m) => m.worstFrameMs).toList());
-    final imgCacheMedian = medianOf(list.map((m) => m.imageCacheMb).toList());
-    final rssMedian = medianOf(list.map((m) => m.processRssMb).toList());
+        (medianOfNullable(list.map((m) => m.decodedBytes).toList()) ?? 0).round();
+    final buildMedian =
+        medianOfNullable(list.map((m) => m.avgBuildMs).toList()) ?? 0.0;
+    final rasterMedian =
+        medianOfNullable(list.map((m) => m.avgRasterMs).toList()) ?? 0.0;
+    final jankMedian =
+        medianOfNullable(list.map((m) => m.jankPercent).toList()) ?? 0.0;
+    final worstFrameMedian =
+        medianOfNullable(list.map((m) => m.worstFrameMs).toList()) ?? 0.0;
+    final imgCacheMedian =
+        medianOfNullable(list.map((m) => m.imageCacheMb).toList()) ?? 0.0;
+    final rssMedian =
+        medianOfNullable(list.map((m) => m.processRssMb).toList());
 
     return ImageBenchmarkMetric(
       trialIndex: list.length,
-      firstImageTimeMs: firstImageMedian > 0 ? firstImageMedian : null,
-      fullWorkloadTimeMs: fullWorkloadMedian > 0 ? fullWorkloadMedian : null,
+      firstImageTimeMs: firstImageMedian,
+      fullWorkloadTimeMs: fullWorkloadMedian,
       networkBytes: netBytesMedian,
       decodedBytes: decBytesMedian,
       avgBuildMs: buildMedian,
@@ -156,7 +162,7 @@ class ImageBenchmarkMetric {
       jankPercent: jankMedian,
       worstFrameMs: worstFrameMedian,
       imageCacheMb: imgCacheMedian,
-      processRssMb: rssMedian > 0 ? rssMedian : null,
+      processRssMb: rssMedian,
     );
   }
 }
@@ -171,16 +177,47 @@ class BenchmarkRepository {
   final Map<String, DataBenchmarkMetric> _dataResults = {};
   final Map<String, ImageBenchmarkMetric> _imageResults = {};
 
-  void saveDataResult(String configKey, String scenarioKey, DataBenchmarkMetric metric) {
-    _dataResults['$configKey:$scenarioKey'] = metric;
+  /// Lưu kết quả Data Benchmark.
+  /// Bảo vệ kết quả chính thức (>= 5 trials) không bị ghi đè bởi lượt chạy đơn (1 trial),
+  /// trừ khi truyền `forceOverwrite: true`.
+  void saveDataResult(
+    String configKey,
+    String scenarioKey,
+    DataBenchmarkMetric metric, {
+    bool forceOverwrite = false,
+  }) {
+    final key = '$configKey:$scenarioKey';
+    final existing = _dataResults[key];
+    if (!forceOverwrite &&
+        existing != null &&
+        existing.trialIndex >= 5 &&
+        metric.trialIndex < 5) {
+      return;
+    }
+    _dataResults[key] = metric;
   }
 
   DataBenchmarkMetric? getDataResult(String configKey, String scenarioKey) {
     return _dataResults['$configKey:$scenarioKey'];
   }
 
-  void saveImageResult(String configKey, String workloadKey, ImageBenchmarkMetric metric) {
-    _imageResults['$configKey:$workloadKey'] = metric;
+  /// Lưu kết quả Image Benchmark.
+  /// Bảo vệ kết quả chính thức (>= 5 trials) không bị ghi đè bởi lượt chạy đơn (1 trial).
+  void saveImageResult(
+    String configKey,
+    String workloadKey,
+    ImageBenchmarkMetric metric, {
+    bool forceOverwrite = false,
+  }) {
+    final key = '$configKey:$workloadKey';
+    final existing = _imageResults[key];
+    if (!forceOverwrite &&
+        existing != null &&
+        existing.trialIndex >= 5 &&
+        metric.trialIndex < 5) {
+      return;
+    }
+    _imageResults[key] = metric;
   }
 
   ImageBenchmarkMetric? getImageResult(String configKey, String workloadKey) {
@@ -195,12 +232,13 @@ class BenchmarkRepository {
   /// Xuất báo cáo kết quả sang định dạng CSV hoàn chỉnh, phân theo từng kịch bản và workload.
   String exportCsv() {
     final buffer = StringBuffer();
-    buffer.writeln('# MOBILE PERFORMANCE TESTING LAB - BENCHMARK REPORT (5-TRIAL MEDIAN)');
+    buffer.writeln('# MOBILE PERFORMANCE TESTING LAB - BENCHMARK REPORT');
     buffer.writeln('# Exported At: ${DateTime.now().toIso8601String()}');
     buffer.writeln();
 
-    String fmtNum(num? val, [String suffix = '']) =>
-        val == null ? 'N/A' : '$val$suffix';
+    String fmtNum(num? val) => val == null ? 'N/A' : '$val';
+    String fmtFixed(double? val, int digits) =>
+        val == null ? 'N/A' : val.toStringAsFixed(digits);
 
     // 1. Data Loading Scenarios
     final dataScenarios = [
@@ -216,6 +254,8 @@ class BenchmarkRepository {
       buffer.writeln('=== DATA LOADING LAB: ${s.$2} ===');
       buffer.writeln('Metric,Baseline,Optimized,Unit,Ghi chú');
       buffer.writeln(
+          'Trials,${fmtNum(base?.trialIndex)},${fmtNum(opt?.trialIndex)},trials,Số lượt đo (5 = Median chuẩn)');
+      buffer.writeln(
           'First Content Time,${fmtNum(base?.firstContentTimeMs)},${fmtNum(opt?.firstContentTimeMs)},ms,Thời gian hiển thị 20 bản ghi đầu');
       buffer.writeln(
           'Full Dataset Time,${fmtNum(base?.fullDatasetTimeMs)},${fmtNum(opt?.fullDatasetTimeMs)},ms,Thời gian hoàn tất toàn bộ');
@@ -228,9 +268,9 @@ class BenchmarkRepository {
       buffer.writeln(
           'JSON Parse Time,${fmtNum(base?.jsonParseTimeMs)},${fmtNum(opt?.jsonParseTimeMs)},ms,Thời gian giải mã JSON');
       buffer.writeln(
-          'Worst Frame Time,${base != null ? base.worstFrameMs.toStringAsFixed(1) : "N/A"},${opt != null ? opt.worstFrameMs.toStringAsFixed(1) : "N/A"},ms,Khung hình dài nhất trong quá trình parse');
+          'Worst Frame Time,${fmtFixed(base?.worstFrameMs, 1)},${fmtFixed(opt?.worstFrameMs, 1)},ms,Khung hình dài nhất trong quá trình parse');
       buffer.writeln(
-          'Jank Percentage,${base != null ? "${base.jankPercent.toStringAsFixed(1)}%" : "N/A"},${opt != null ? "${opt.jankPercent.toStringAsFixed(1)}%" : "N/A"},%,Tỷ lệ khung hình giật');
+          'Jank Percentage,${fmtFixed(base?.jankPercent, 1)},${fmtFixed(opt?.jankPercent, 1)},%,Tỷ lệ khung hình giật');
       buffer.writeln();
     }
 
@@ -247,6 +287,8 @@ class BenchmarkRepository {
       buffer.writeln('=== IMAGE RENDERING LAB: ${w.$2} ===');
       buffer.writeln('Metric,Baseline,Optimized,Unit,Ghi chú');
       buffer.writeln(
+          'Trials,${fmtNum(base?.trialIndex)},${fmtNum(opt?.trialIndex)},trials,Số lượt đo (5 = Median chuẩn)');
+      buffer.writeln(
           'First Image Time,${fmtNum(base?.firstImageTimeMs)},${fmtNum(opt?.firstImageTimeMs)},ms,Thời gian hiển thị ảnh đầu tiên');
       buffer.writeln(
           'Full Workload Time,${fmtNum(base?.fullWorkloadTimeMs)},${fmtNum(opt?.fullWorkloadTimeMs)},ms,Thời gian hoàn tất toàn bộ ảnh');
@@ -255,17 +297,17 @@ class BenchmarkRepository {
       buffer.writeln(
           'Decoded Image Bytes,${fmtNum(base?.decodedBytes)},${fmtNum(opt?.decodedBytes)},bytes,Dung lượng bitmap sau giải mã');
       buffer.writeln(
-          'Avg Build Time,${base != null ? base.avgBuildMs.toStringAsFixed(2) : "N/A"},${opt != null ? opt.avgBuildMs.toStringAsFixed(2) : "N/A"},ms,Thời gian UI Build trung bình');
+          'Avg Build Time,${fmtFixed(base?.avgBuildMs, 2)},${fmtFixed(opt?.avgBuildMs, 2)},ms,Thời gian UI Build trung bình');
       buffer.writeln(
-          'Avg Raster Time,${base != null ? base.avgRasterMs.toStringAsFixed(2) : "N/A"},${opt != null ? opt.avgRasterMs.toStringAsFixed(2) : "N/A"},ms,Thời gian GPU Raster trung bình');
+          'Avg Raster Time,${fmtFixed(base?.avgRasterMs, 2)},${fmtFixed(opt?.avgRasterMs, 2)},ms,Thời gian GPU Raster trung bình');
       buffer.writeln(
-          'Worst Frame,${base != null ? "${base.worstFrameMs.toStringAsFixed(1)} ms" : "N/A"},${opt != null ? "${opt.worstFrameMs.toStringAsFixed(1)} ms" : "N/A"},ms,Khung hình chậm nhất');
+          'Worst Frame,${fmtFixed(base?.worstFrameMs, 1)},${fmtFixed(opt?.worstFrameMs, 1)},ms,Khung hình chậm nhất');
       buffer.writeln(
-          'Jank Percentage,${base != null ? "${base.jankPercent.toStringAsFixed(1)}%" : "N/A"},${opt != null ? "${opt.jankPercent.toStringAsFixed(1)}%" : "N/A"},%,Tỷ lệ khung hình vượt 16.7ms');
+          'Jank Percentage,${fmtFixed(base?.jankPercent, 1)},${fmtFixed(opt?.jankPercent, 1)},%,Tỷ lệ khung hình vượt ngưỡng');
       buffer.writeln(
-          'ImageCache Memory,${base != null ? base.imageCacheMb.toStringAsFixed(2) : "N/A"},${opt != null ? opt.imageCacheMb.toStringAsFixed(2) : "N/A"},MB,Bộ nhớ Flutter ImageCache');
+          'ImageCache Memory,${fmtFixed(base?.imageCacheMb, 2)},${fmtFixed(opt?.imageCacheMb, 2)},MB,Bộ nhớ Flutter ImageCache');
       buffer.writeln(
-          'Process RSS,${base?.processRssMb != null ? base!.processRssMb!.toStringAsFixed(2) : "N/A"},${opt?.processRssMb != null ? opt!.processRssMb!.toStringAsFixed(2) : "N/A"},MB,Bộ nhớ Resident Set Size của OS');
+          'Process RSS,${fmtFixed(base?.processRssMb, 2)},${fmtFixed(opt?.processRssMb, 2)},MB,Bộ nhớ Resident Set Size của OS');
       buffer.writeln();
     }
 

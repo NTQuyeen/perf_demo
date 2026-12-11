@@ -15,12 +15,12 @@
 - **5.000 items**: Tải trọng nặng nhằm kiểm tra ảnh hưởng của **Isolate** và hiện tượng **UI Jank** (khựng khung hình).
 
 So sánh giữa:
-- **1A. Baseline (Chưa tối ưu):** Gửi nhiều HTTP request riêng biệt cùng lúc, parse JSON trực tiếp trên UI Isolate, không sử dụng cache.
-- **1B. Optimized (Đã tối ưu):** Phân trang (20 items/trang — chỉ 1 request ban đầu), parse JSON trên background isolate bằng `compute()`, lưu cache cục bộ với `SharedPreferences`.
+- **1A. Baseline (Chưa tối ưu):** Gửi **150/5.000 HTTP requests riêng biệt** (`/photos/1` .. `/photos/N`), parse JSON trực tiếp trên UI Isolate, không sử dụng cache, render eager (`Column`).
+- **1B. Optimized (Đã tối ưu):** Phân trang (20 items/trang — chỉ 1 request ban đầu), parse JSON thông minh với `compute()` Isolate cho payload lớn (`>= 50KB`), lưu cache cục bộ bất đồng bộ (không chặn UI) bằng `SharedPreferences` (TTL 2 phút), hỗ trợ bật/tắt từng kỹ thuật độc lập (Ablation) và chạy trung vị 5 lần (5-Trial Median).
 
 ### 2. Phần 2: Hiệu năng hiển thị hình ảnh (Image Rendering Lab)
-Đo lường trên cùng tập **100 hình ảnh** qua 2 kịch bản (Workload 1: Viewport ban đầu; Workload 2: Cuộn qua toàn bộ 100 ảnh):
-- **2A. Baseline (Chưa tối ưu):** Tải ảnh gốc kích thước lớn (`1200x900`), không resize khi decode, không disk cache, eager rendering.
+Đo lường trên cùng tập **100 hình ảnh** (cùng một CDN để loại bỏ biến nhiễu máy chủ) qua 2 kịch bản (Workload 1: Viewport ban đầu; Workload 2: Cuộn qua toàn bộ 100 ảnh):
+- **2A. Baseline (Chưa tối ưu):** Tải ảnh gốc kích thước lớn (`800x600`), không resize khi decode, không disk cache, eager rendering.
 - **2B. Optimized (Đã tối ưu):** Sử dụng thumbnail (`300x300`), tối ưu giải mã với `ResizeImage`, disk cache với `CachedNetworkImage`, và lazy rendering bằng `ListView.builder`.
 
 ### 3. Phần 3: Đối chiếu định lượng & Xuất báo cáo

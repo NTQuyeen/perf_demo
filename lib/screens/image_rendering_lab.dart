@@ -107,6 +107,7 @@ class _ImageRenderingLabScreenState extends State<ImageRenderingLabScreen>
   int _runId = 0;
   int _renderKey = 0;
   bool _isRunning = false;
+  bool _lastRunIsCold = true;
   String _statusMessage = 'Sẵn sàng';
 
   final List<ImageBenchmarkMetric> _trialResults = [];
@@ -205,10 +206,16 @@ class _ImageRenderingLabScreenState extends State<ImageRenderingLabScreen>
     if (_isRunning) return;
 
     final runId = ++_runId;
-    final modeLabel = _cfg.thumb ? 'OPTIMIZED' : 'BASELINE';
+    final isBaselineCfg =
+        !_cfg.thumb && !_cfg.limitDecode && !_cfg.diskCache && !_cfg.lazy;
+    final isOptimizedCfg =
+        _cfg.thumb && _cfg.limitDecode && _cfg.diskCache && _cfg.lazy;
+    final modeLabel =
+        isBaselineCfg ? 'BASELINE' : (isOptimizedCfg ? 'OPTIMIZED' : 'CUSTOM');
 
     setState(() {
       _isRunning = true;
+      _lastRunIsCold = isCold;
       _trialResults.clear();
       _currentOrMedianResult = null;
       _statusMessage = trialCount > 1
@@ -267,6 +274,7 @@ class _ImageRenderingLabScreenState extends State<ImageRenderingLabScreen>
         configKey,
         _workload.name,
         finalResult,
+        forceOverwrite: trialCount >= 5,
       );
     }
   }
@@ -313,12 +321,13 @@ class _ImageRenderingLabScreenState extends State<ImageRenderingLabScreen>
 
     if (!_isAlive(runId)) return null;
 
-    await Future.delayed(const Duration(milliseconds: 500));
-
+    // Dừng đồng hồ ngay khi workload hoàn tất (không cộng thêm thời gian sleep giả)
     _sessionTimer.stop();
-    _frameMonitor.stop();
-
     _fullWorkloadTimeMs = _sessionTimer.elapsedMilliseconds;
+
+    await WidgetsBinding.instance.endOfFrame;
+    if (!_isAlive(runId)) return null;
+    _frameMonitor.stop();
 
     return ImageBenchmarkMetric(
       trialIndex: trialIndex,
@@ -354,7 +363,7 @@ class _ImageRenderingLabScreenState extends State<ImageRenderingLabScreen>
   }
 
   Future<void> _executeFullDatasetScroll(int runId) async {
-    await Future.delayed(const Duration(milliseconds: 300));
+    await WidgetsBinding.instance.endOfFrame;
     if (!_isAlive(runId) || !_scrollController.hasClients) return;
 
     final maxScroll = _scrollController.position.maxScrollExtent;
@@ -727,6 +736,7 @@ class _ImageRenderingLabScreenState extends State<ImageRenderingLabScreen>
             size: kImageSize,
             estimatedNetworkBytes:
                 _cfg.thumb ? photo.estimatedThumbBytes : photo.estimatedFullBytes,
+            allowEstimatedFallback: !(_cfg.diskCache && !_lastRunIsCold),
             onRequested: () => _onImageRequested(photo.id),
             onLoaded: (bytes) => _onImageLoaded(photo.id, bytes),
             onNetworkBytes: _onNetworkBytes,
@@ -902,7 +912,7 @@ class _ImageRenderingLabScreenState extends State<ImageRenderingLabScreen>
       case ImageWorkload.viewport:
         title = 'Mục tiêu Chế độ 1: Viewport Workload:';
         description =
-            'Đo thời gian hiển thị các ảnh ban đầu nhìn thấy được. So sánh chi phí ban đầu giữa ảnh gốc 1200x900 và Thumbnail 300x300.';
+            'Đo thời gian hiển thị các ảnh ban đầu nhìn thấy được. So sánh chi phí ban đầu giữa ảnh gốc 800x600 và Thumbnail 300x300 (cùng CDN).';
         accentColor = Colors.teal;
         icon = Icons.visibility;
         break;

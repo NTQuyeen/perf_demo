@@ -29,8 +29,10 @@ class FrameMetricsCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('FPS & Frame Timing',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+              Text(
+                'FPS & Frame Timing (${monitor.refreshRateHz.round()}Hz)',
+                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+              ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
@@ -52,8 +54,14 @@ class FrameMetricsCard extends StatelessWidget {
           Row(
             children: [
               _metricItem('Total Frames', '${monitor.totalFrames}'),
-              _metricItem('Jank (>16.7ms)', '${monitor.jankyFrames}'),
-              _metricItem('Severe (>33.4ms)', '${monitor.severeJankyFrames}'),
+              _metricItem(
+                'Jank (>${monitor.jankThresholdMs.toStringAsFixed(1)}ms)',
+                '${monitor.jankyFrames}',
+              ),
+              _metricItem(
+                'Severe (>${monitor.severeJankThresholdMs.toStringAsFixed(1)}ms)',
+                '${monitor.severeJankyFrames}',
+              ),
             ],
           ),
           const SizedBox(height: 4),
